@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>INGRA ARCADE</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0a0a14;color:#e8e8f0;font-family:"Courier New",monospace}
+h1{margin:0;padding:14px 16px;font-size:20px;letter-spacing:3px;color:#ffd23f;background:#15152a;border-bottom:3px solid #ffd23f}
+h1 small{display:block;font-size:11px;color:#8aa;letter-spacing:1px;margin-top:2px}
+#list{padding:10px;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.g{background:#15152a;border:2px solid #2c2c55;border-radius:6px;padding:12px;cursor:pointer}
+.g:active,.g:hover{border-color:#ffd23f}
+.g b{color:#7CFC9A;font-size:16px}.g p{margin:6px 0 0;font-size:12px;color:#aab}
+.g i{font-size:10px;color:#889;font-style:normal}
+#q{width:calc(100% - 20px);margin:10px;padding:10px;background:#000;color:#7CFC9A;border:2px solid #2c2c55;font:inherit}
+#player{display:none;position:fixed;inset:0;background:#000;flex-direction:column}
+#bar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#15152a;font-size:13px}
+#bar button{background:#ffd23f;color:#000;border:0;padding:8px 12px;font:inherit;font-weight:bold;border-radius:4px}
+#bar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#box{flex:1;overflow:hidden;position:relative;background:#000}
+iframe{border:0;background:#000;position:absolute;left:0;top:0;transform-origin:0 0}
+#pad{display:none;flex:none;height:210px;align-items:center;justify-content:space-between;padding:0 18px calc(8px + env(safe-area-inset-bottom));background:#15152a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#js{position:relative;width:160px;height:160px;border-radius:50%;background:radial-gradient(#2c2c55,#1b1b38);border:3px solid #5a5aa0;touch-action:none;flex:none}
+#knob{position:absolute;left:50px;top:50px;width:60px;height:60px;border-radius:50%;background:#ffd23f;box-shadow:0 2px 8px #000a;pointer-events:none}
+#ab{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;max-width:60%}
+.b{width:88px;height:88px;border-radius:50%;background:#2c2c55;color:#fff;border:3px solid #5a5aa0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;font-weight:bold;touch-action:none;user-select:none;-webkit-user-select:none}
+.b.on{background:#ffd23f;color:#000}
+#player,#player *{-webkit-touch-callout:none}
+@media (orientation:landscape) and (max-height:520px){#pad{position:absolute;left:0;right:0;bottom:0;height:0;background:transparent;pointer-events:none;padding:0 14px}#js,#ab{pointer-events:auto;position:absolute;bottom:10px;opacity:.8}#js{left:14px;width:130px;height:130px}#knob{left:37px;top:37px;width:56px;height:56px}#ab{right:14px}.b{width:74px;height:74px}}
+footer{padding:16px;font-size:11px;color:#778;line-height:1.5}
+footer a{color:#7ab}
+</style></head><body>
+<h1>INGRA ARCADE<small>Giochi arcade classici nel browser. Solo giochi liberi e legali.</small></h1>
+<input id="q" placeholder="cerca un gioco...">
+<div id="list"></div>
+<footer>Nessun gioco commerciale protetto: Bubble Bobble, Pac-Man, Space Invaders originali sono marchi dei rispettivi titolari e qui non ci sono. Questi sono cloni indipendenti con licenza libera (MIT / CC0). Sorgenti e licenze nelle schede di ogni gioco e in <a href="credits.html">credits.html</a>.</footer>
+<div id="player"><div id="bar"><button id="back">&larr; Menu</button><span id="title"></span><button id="fs">Schermo intero</button></div>
+<div id="box"><iframe id="fr" scrolling="no" allow="autoplay; fullscreen; gamepad"></iframe></div>
+<div id="pad"><div id="js"><div id="knob"></div></div><div id="ab"></div></div></div>
+<script>
+// keys: nome -> [key, code, keyCode]
+var K={L:['ArrowLeft','ArrowLeft',37],R:['ArrowRight','ArrowRight',39],U:['ArrowUp','ArrowUp',38],D:['ArrowDown','ArrowDown',40],
+SP:[' ','Space',32],EN:['Enter','Enter',13],Z:['z','KeyZ',90],X:['x','KeyX',88],Q:['q','KeyQ',81],A:['a','KeyA',65],P:['p','KeyP',80],L_:['l','KeyL',76],N1:['1','Digit1',49],N0:['0','Digit0',48],ES:['Escape','Escape',27]};
+var K={Left:['ArrowLeft','ArrowLeft',37],Right:['ArrowRight','ArrowRight',39],Up:['ArrowUp','ArrowUp',38],Down:['ArrowDown','ArrowDown',40],
+Space:[' ','Space',32],Enter:['Enter','Enter',13],Esc:['Escape','Escape',27],
+Z:['z','KeyZ',90],X:['x','KeyX',88],Q:['q','KeyQ',81],A:['a','KeyA',65],D:['d','KeyD',68],W:['w','KeyW',87],'1':['1','Digit1',49],'2':['2','Digit2',50]};
+var G=[
+{id:'roguerogue',w:448,h:392,n:'RogueRogue',d:'Platform arcade a stanza singola nello stile di Bubble Bobble, 100 livelli. Joystick per muoverti, SALTO e SPARO per le bolle. Tocca "Play!" e poi START.',lic:'MIT (Francesco Cottone / kesiev)',
+ st:{L:'Left',R:'Right',U:'Up',D:'Down'},bt:[['Z','SALTO'],['X','SPARO'],['1','START']]},
+{id:'pacman',w:380,h:440,n:'Pacman Canvas',d:'Clone di Pac-Man. Joystick per scegliere la direzione. Tocca "New Game", poi il tasto PLAY/PAUSA per far partire il gioco.',lic:'CC0 (Platzh1rsch)',
+ st:{L:'Left',R:'Right',U:'Up',D:'Down'},one:1,bt:[['Space','PLAY/PAUSA']]},
+{id:'invaders',w:616,h:616,n:'Space Invaders (clone)',d:'Clone di Space Invaders. Joystick a sinistra/destra, SPARA per sparare, START per iniziare.',lic:'MIT (vrk)',
+ st:{L:'Left',R:'Right'},bt:[['Space','SPARA'],['Enter','START']]},
+{id:'asteroids',w:520,h:620,n:'Asteroids (clone)',d:'Navicella e asteroidi: gira con il joystick, spingi in su. Gli asteroidi si bruciano con la scia del motore (nessun sparo in questo gioco).',lic:'MIT (Christian Wang)',
+ st:{L:'A',R:'D',U:'W'},bt:[]},
+{id:'tetris',w:330,h:620,n:'Canvas Tetris',d:'Blocchi che cadono. Joystick: sinistra, destra, giu. GIRA ruota il pezzo, CADE lo butta in fondo. Tocca "Play" per iniziare.',lic:'MIT (Dionysis Zindros)',
+ st:{L:'Left',R:'Right',D:'Down'},rep:130,bt:[['Up','GIRA'],['Space','CADE']]},
+{id:'breakout',w:520,h:400,n:'Breakout',d:'Rompi i mattoncini con la pallina. Joystick a sinistra/destra muove la racchetta.',lic:'MIT (Sara Sanchez)',
+ st:{L:'Left',R:'Right'},bt:[]},
+{id:'pong',w:520,h:400,n:'Pong',d:'Pong contro il computer. Premi 1 GIOC per iniziare, joystick su/giu muove la racchetta.',lic:'MIT (Jake Gordon)',
+ st:{U:'Q',D:'A'},bt:[['1','1 GIOC.'],['2','2 GIOC.']]}
+];
+var L=document.getElementById('list'),q=document.getElementById('q');
+function draw(){L.innerHTML='';G.forEach(function(g){if(q.value&&(g.n+g.d).toLowerCase().indexOf(q.value.toLowerCase())<0)return;
+var e=document.createElement('div');e.className='g';e.innerHTML='<b>'+g.n+'</b><p>'+g.d+'</p><p><i>Licenza: '+g.lic+'</i></p>';
+e.onclick=function(){location.hash=g.id};L.appendChild(e)})}
+q.oninput=draw;draw();
+var fr=document.getElementById('fr'),P=document.getElementById('player'),pad=document.getElementById('pad'),js=document.getElementById('js'),knob=document.getElementById('knob'),ab=document.getElementById('ab');
+var cur=null,down={},timers={};
+function send(k,t){var d=K[k],w=fr.contentWindow;if(!w||!d)return;if(cur&&cur.id==='pacman'&&k==='Space'){if(t==='keydown'){try{w.document.getElementById('canvas-container').click()}catch(x){}}return}try{
+ var ev=new w.KeyboardEvent(t,{key:d[0],code:d[1],keyCode:d[2],which:d[2],bubbles:true,cancelable:true});
+ try{Object.defineProperty(ev,'keyCode',{get:function(){return d[2]}});Object.defineProperty(ev,'which',{get:function(){return d[2]}})}catch(x){}
+ (w.document.body||w.document).dispatchEvent(ev)}catch(x){}}
+function press(k){if(down[k])return;down[k]=1;send(k,'keydown');if(cur&&cur.rep&&cur.rk&&cur.rk.indexOf(k)>=0){timers[k]=setInterval(function(){send(k,'keydown')},cur.rep)}}
+function release(k){if(!down[k])return;down[k]=0;if(timers[k]){clearInterval(timers[k]);delete timers[k]}send(k,'keyup')}
+function releaseAll(){Object.keys(down).forEach(release)}
+// joystick
+var jid=null;
+function jmove(e){var r=js.getBoundingClientRect(),R=r.width/2,dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R),m=Math.sqrt(dx*dx+dy*dy),max=R*0.6;
+ if(m>max){dx*=max/m;dy*=max/m}
+ knob.style.transform='translate('+dx+'px,'+dy+'px)';
+ var t=R*0.22,st=cur.st,want={};
+ var l=dx<-t,rr=dx>t,u=dy<-t,d=dy>t;
+ if(cur.one){if(Math.abs(dx)>=Math.abs(dy)){u=false;d=false}else{l=false;rr=false}}
+ if(l&&st.L)want[st.L]=1;if(rr&&st.R)want[st.R]=1;if(u&&st.U)want[st.U]=1;if(d&&st.D)want[st.D]=1;
+ Object.keys(st).forEach(function(x){var k=st[x];if(want[k])press(k);else release(k)})}
+function jend(){jid=null;knob.style.transform='';if(cur)Object.keys(cur.st).forEach(function(x){release(cur.st[x])})}
+js.addEventListener('pointerdown',function(e){e.preventDefault();if(jid!==null)return;jid=e.pointerId;try{js.setPointerCapture(jid)}catch(x){}jmove(e)});
+js.addEventListener('pointermove',function(e){if(e.pointerId===jid){e.preventDefault();jmove(e)}});
+['pointerup','pointercancel','lostpointercapture'].forEach(function(n){js.addEventListener(n,function(e){if(e.pointerId===jid)jend()})});
+function mkbtn(k,label){var b=document.createElement('div'),pid=null;b.className='b';b.textContent=label;
+ b.addEventListener('pointerdown',function(e){e.preventDefault();pid=e.pointerId;try{b.setPointerCapture(pid)}catch(x){}b.classList.add('on');send(k,'keydown')});
+ var up=function(e){if(e.pointerId!==pid)return;pid=null;b.classList.remove('on');send(k,'keyup')};
+ ['pointerup','pointercancel'].forEach(function(n){b.addEventListener(n,up)});ab.appendChild(b)}
+function open_(id){releaseAll();var g=G.filter(function(x){return x.id===id})[0];
+ if(!g){cur=null;P.style.display='none';fr.src='about:blank';document.body.style.overflow='';return}
+ cur=g;g.rk=[];if(g.rep)Object.keys(g.st).forEach(function(x){g.rk.push(g.st[x])});
+ document.getElementById('title').textContent=g.n;ab.innerHTML='';g.bt.forEach(function(b){mkbtn(b[0],b[1])});
+ pad.style.display='flex';P.style.display='flex';document.body.style.overflow='hidden';curW=g.w||640;curH=g.h||480;fit();
+ fr.onload=function(){try{var d=fr.contentDocument,s=d.createElement('style');s.textContent='canvas{outline:2px solid #3a3a70}#game-buttons{display:none!important}html,body{overflow:hidden!important;touch-action:none!important;-webkit-user-select:none!important;user-select:none!important}';d.head.appendChild(s)}catch(x){}};
+ fr.src='games/'+g.id+'/'+(g.id==='pacman'?'index.htm':'index.html')}
+var curW=640,curH=480;function fit(){var b=document.getElementById('box'),W=b.clientWidth,H=b.clientHeight,sc=Math.min(W/curW,H/curH,1.6);fr.style.width=curW+'px';fr.style.height=curH+'px';fr.style.left=Math.max(0,(W-curW*sc)/2)+'px';fr.style.top=Math.max(0,(H-curH*sc)/2)+'px';fr.style.transform='scale('+sc+')'}
+window.onresize=fit;
+P.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
+document.addEventListener('gesturestart',function(e){e.preventDefault()});
+function route(){open_(location.hash.slice(1))}
+window.onhashchange=route;route();
+document.getElementById('back').onclick=function(){location.hash=''};
+document.getElementById('fs').onclick=function(){var e=document.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e)};
+</script></body></html>
